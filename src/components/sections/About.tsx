@@ -30,7 +30,7 @@ export function About() {
             />
           </div>
           <div className="absolute -bottom-5 left-1/2 w-[85%] -translate-x-1/2 rounded-2xl border border-cream/10 bg-navy-950/90 px-5 py-3 text-center backdrop-blur-sm">
-            <p className="font-display text-base text-cream">GIdelmar Braz</p>
+            <p className="font-display text-base text-cream">Gidelmar Braz</p>
             <p className="text-xs text-cream-dim">Contador responsável</p>
           </div>
         </Reveal>
