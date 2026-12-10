@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
   /* G Braz Contabilidade — paleta oficial */
-  --color-navy-950: #101d2f;
-  --color-navy-900: #112033;
+  --color-navy-950: #0c1726;
+  --color-navy-900: #101d2f;
   --color-navy-800: #132940;
   --color-navy-700: #1c3854;
   --color-navy-600: #294a6b;
@@ -16,47 +16,26 @@
   --color-gold-700: #9c6423;
 
   --color-cream: #f3ede0;
-  --color-cream-dim: #cbc3b3;
+  --color-cream-dim: #b9b2a3;
+
+  --color-ok: #4fd1a5;
 
   --font-display: "Cormorant Garamond", "Times New Roman", serif;
   --font-sans: "Manrope", "Segoe UI", sans-serif;
-
-  --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-marquee: marquee linear infinite;
-  --animate-marquee-reverse: marquee-reverse linear infinite;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-reverse {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ------------------------------------------------------------------
+   Sistema de movimento (ver Manual de Movimento da Landing)
+   - uma curva só: easeOut cubic-bezier(0, 0, .58, 1)
+   - linear apenas para o que gira ou corre sem fim
+   ------------------------------------------------------------------ */
+:root {
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -64,6 +43,13 @@ body {
   color: var(--color-cream);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 ::selection {
@@ -71,7 +57,6 @@ body {
   color: var(--color-navy-950);
 }
 
-/* Foco visível para acessibilidade de teclado */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -80,17 +65,9 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+input,
+textarea {
+  outline: none;
 }
 
 .text-gold-gradient {
@@ -105,13 +82,149 @@ textarea:focus-visible {
   color: transparent;
 }
 
-.section-divider {
+/* Grade sutil de papel quadriculado — remete a planilha/livro-caixa */
+.bg-ledger {
+  background-image:
+    linear-gradient(rgba(243, 237, 224, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 237, 224, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
+}
+
+.gold-hairline {
   height: 1px;
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-gold-500) 50%,
-    transparent
-  );
-  opacity: 0.5;
+  background-image: linear-gradient(90deg, transparent, var(--color-gold-500) 50%, transparent);
+  opacity: 0.45;
+}
+
+/* ---------- Movimento 3: título letra a letra (desfoque) ---------- */
+@keyframes blurin {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+.tr-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.tr-l {
+  display: inline-block;
+  animation: blurin 0.5s var(--ease-out) var(--d) backwards;
+}
+
+/* ---------- Movimento 6: faixa infinita ---------- */
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+.mq {
+  --gap: 2rem;
+  display: flex;
+  gap: var(--gap);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.mq-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gap);
+  animation: marquee var(--dur, 20s) linear infinite;
+}
+.mq.rev .mq-track {
+  animation-direction: reverse;
+}
+.mq:hover .mq-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Movimento 8: loops ambientes ---------- */
+@keyframes pulse-soft {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.loop-pulse {
+  animation: pulse-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+.loop-ring {
+  animation: ring 3s ease-in-out infinite;
+}
+
+@keyframes dash {
+  from {
+    stroke-dashoffset: 200;
+  }
+  to {
+    stroke-dashoffset: -200;
+  }
+}
+.loop-dash {
+  stroke-dasharray: 40 160;
+  animation: dash 4s linear infinite backwards;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+.loop-sweep {
+  animation: sweep 4s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loop-spin {
+  animation: spin 60s linear infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.loop-blink {
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+/* ---------- Movimento 9: microinterações ---------- */
+.nudge svg {
+  transition: transform 0.3s var(--ease-out);
+}
+.nudge:hover svg:last-child:not(:first-child) {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

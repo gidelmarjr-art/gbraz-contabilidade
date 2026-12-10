@@ -1,34 +1,43 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 interface MarqueeProps {
   items: ReactNode[];
   className?: string;
   reverse?: boolean;
+  /** segundos por volta — quanto maior o conteúdo, mais lento */
   speed?: number;
+  gap?: string;
+  copies?: number;
 }
 
 /**
- * Faixa de texto em looping infinito (efeito visto nos sites de referência).
- * Duplicamos a lista e animamos via CSS puro para não pesar no JS.
+ * Movimento 6 — faixa infinita. O conteúdo é repetido e cada cópia anda
+ * exatamente o próprio tamanho + o espaço entre elas, então a emenda não
+ * aparece. Pausa com o mouse em cima.
  */
-export function Marquee({ items, className = "", reverse = false, speed = 28 }: MarqueeProps) {
+export function Marquee({
+  items,
+  className = "",
+  reverse = false,
+  speed = 28,
+  gap = "2rem",
+  copies = 3,
+}: MarqueeProps) {
   return (
-    <div className={`group relative overflow-hidden ${className}`}>
-      <div
-        className={`flex w-max shrink-0 items-center gap-8 ${
-          reverse ? "animate-marquee-reverse" : "animate-marquee"
-        } group-hover:[animation-play-state:paused]`}
-        style={{ animationDuration: `${speed}s` }}
-      >
-        {[...items, ...items].map((item, i) => (
-          <div key={i} className="flex shrink-0 items-center gap-8">
-            {item}
-            <span className="text-gold-500/50" aria-hidden="true">
-              ✦
-            </span>
-          </div>
-        ))}
-      </div>
+    <div
+      className={`mq ${reverse ? "rev" : ""} ${className}`}
+      style={{ "--gap": gap } as CSSProperties}
+    >
+      {Array.from({ length: copies }, (_, c) => (
+        <div
+          key={c}
+          className="mq-track"
+          style={{ "--dur": `${speed}s` } as CSSProperties}
+          aria-hidden={c > 0 ? true : undefined}
+        >
+          {items}
+        </div>
+      ))}
     </div>
   );
 }
