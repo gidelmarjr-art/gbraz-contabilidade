@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { EASE_OUT } from "./easing";
 
 interface RevealProps {
   children: ReactNode;
@@ -9,18 +10,17 @@ interface RevealProps {
 }
 
 /**
- * Anima a entrada de um bloco quando ele cruza a viewport durante o scroll —
- * dispara uma única vez, respeita prefers-reduced-motion (o framer-motion
- * lida com isso automaticamente via useReducedMotion no navegador).
+ * Entrada ao rolar para blocos isolados (fora de um <Scope>):
+ * 20 px, 500 ms, easeOut, dispara com 20% visível, uma vez só.
  */
-export function Reveal({ children, delay = 0, className, y = 24 }: RevealProps) {
+export function Reveal({ children, delay = 0, className, y = 20 }: RevealProps) {
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.5, delay, ease: EASE_OUT }}
     >
       {children}
     </motion.div>

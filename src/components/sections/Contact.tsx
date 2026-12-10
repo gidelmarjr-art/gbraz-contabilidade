@@ -3,7 +3,7 @@ import { Clock, ExternalLink, Mail, MapPin } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Button } from "../ui/Button";
-import { Reveal } from "../ui/Reveal";
+import { M, Scope } from "../ui/Motion";
 
 /**
  * Números de WhatsApp do escritório. O primeiro é usado como destino
@@ -67,19 +67,26 @@ const MAPS_EMBED_URL = GOOGLE_MAPS_EMBED_KEY
 export function Contact() {
   return (
     <section id="contato" className="relative bg-navy-900 py-28">
-      <div className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-[0.8fr_1fr] lg:gap-24 lg:px-12">
-        <Reveal>
+      <Scope className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-[0.85fr_1fr] lg:gap-20 lg:px-12">
+        <div>
           <SectionHeading
             eyebrow="Contato"
-            title="Vamos conversar sobre a contabilidade do seu negócio."
+            title={
+              <>
+                Vamos conversar sobre a contabilidade{" "}
+                <span className="italic text-gold-400">do seu negócio.</span>
+              </>
+            }
             description="Preencha o formulário ou fale direto com o nosso time. Retornamos em até um dia útil."
           />
 
-          <ul className="mt-10 flex flex-col gap-4">
-            {CONTACT_INFO.map(({ icon: Icon, label, href }) => (
-              <li
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+            {CONTACT_INFO.map(({ icon: Icon, label, href }, i) => (
+              <M
+                as="li"
                 key={label}
-                className="flex items-center gap-4 rounded-2xl border border-cream/10 bg-navy-900/40 p-4"
+                d={0.3 + i * 0.05}
+                className={`${label.includes("@") ? "sm:col-span-2" : ""} flex items-center gap-4 rounded-2xl border border-cream/10 bg-navy-950/40 p-4 transition-colors duration-300 hover:border-gold-500/40`}
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500/10 text-gold-400">
                   <Icon size={17} />
@@ -87,6 +94,8 @@ export function Contact() {
                 {href ? (
                   <a
                     href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
                     className="text-sm text-cream/90 transition-colors hover:text-gold-300"
                   >
                     {label}
@@ -94,96 +103,89 @@ export function Contact() {
                 ) : (
                   <span className="text-sm text-cream/90">{label}</span>
                 )}
-              </li>
+              </M>
             ))}
           </ul>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.15}>
+        <M d={0.1} y={30} dur={0.8}>
           <form
-            className="grid gap-6 rounded-3xl border border-cream/10 bg-navy-900/30 p-8 sm:grid-cols-2 lg:p-10"
+            className="relative grid gap-5 overflow-hidden rounded-[2rem] border border-cream/10 bg-gradient-to-b from-navy-800/70 to-navy-950/60 p-7 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)] sm:grid-cols-2 lg:p-10"
             onSubmit={handleContactSubmit}
           >
+            <div className="col-span-full">
+              <p className="font-display text-3xl text-cream">Envie sua mensagem</p>
+              <p className="mt-1 text-sm text-cream-dim">
+                Ela abre direto no nosso WhatsApp, já preenchida.
+              </p>
+            </div>
             <Field label="Nome" name="nome" placeholder="Seu nome completo" />
             <Field label="Empresa" name="empresa" placeholder="Nome da empresa" />
-            <Field
-              label="E-mail"
-              name="email"
-              type="email"
-              placeholder="voce@empresa.com.br"
-            />
-            <Field
-              label="Telefone"
-              name="telefone"
-              type="tel"
-              placeholder="(00) 00000-0000"
-            />
-            <label className="col-span-full flex flex-col gap-2 text-sm text-cream-dim">
+            <Field label="E-mail" name="email" type="email" placeholder="voce@empresa.com.br" />
+            <Field label="Telefone" name="telefone" type="tel" placeholder="(00) 00000-0000" />
+            <label className="col-span-full flex flex-col gap-2 text-sm font-medium text-cream/80">
               Mensagem
               <textarea
                 name="mensagem"
                 rows={4}
                 placeholder="Conte um pouco sobre a sua empresa e o que você precisa"
-                className="rounded-2xl border border-cream/15 bg-transparent px-4 py-3 text-sm text-cream placeholder:text-cream-dim/60 focus:border-gold-400"
+                className="resize-none rounded-2xl border border-cream/15 bg-navy-950/50 px-4 py-3 text-sm font-normal text-cream transition-colors placeholder:text-cream-dim/50 focus:border-gold-400"
               />
             </label>
-            <Button type="submit" className="col-span-full mt-2 justify-center">
+            <Button type="submit" className="col-span-full mt-1 justify-center">
+              <FaWhatsapp size={17} />
               Enviar pelo WhatsApp
             </Button>
           </form>
-        </Reveal>
-      </div>
+        </M>
+      </Scope>
 
-      <Reveal delay={0.2}>
-        <div id="localizacao" className="mx-auto mt-16 max-w-7xl scroll-mt-28 px-6 lg:px-12">
-          <SectionHeading
-            eyebrow="Localização"
-            title="Onde você nos encontra"
-            description="Veja no mapa como chegar até o nosso escritório."
-          />
+      <Scope id="localizacao" className="mx-auto mt-24 max-w-7xl scroll-mt-28 px-6 lg:px-12">
+        <SectionHeading
+          eyebrow="Localização"
+          title="Onde você nos encontra"
+          description="Veja no mapa como chegar até o nosso escritório em Imperatriz, MA."
+        />
 
-          <div className="relative mt-10 overflow-hidden rounded-3xl border border-cream/10 bg-navy-900/40 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]">
-            <div className="relative">
-              <a
-                href={MAPS_SHARE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy-950 shadow-md transition-transform hover:-translate-y-0.5"
-              >
-                Maps
-                <ExternalLink size={12} />
-              </a>
+        <M d={0.2} className="relative mt-10 overflow-hidden rounded-[2rem] border border-cream/10 bg-navy-950/40 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]">
+          <div className="relative">
+            <a
+              href={MAPS_SHARE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy-950 shadow-md transition-transform hover:-translate-y-0.5"
+            >
+              Maps
+              <ExternalLink size={12} />
+            </a>
 
-              <iframe
-                title="Localização da GBraz Contabilidade no mapa"
-                src={MAPS_EMBED_URL}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-80 w-full border-0 sm:h-[420px]"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500/10 text-gold-400">
-                  <MapPin size={17} />
-                </span>
-                <span className="text-sm text-cream/90">
-                  GBraz Contabilidade — Imperatriz, MA
-                </span>
-              </div>
-              <a
-                href={MAPS_SHARE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-semibold text-gold-400 transition-colors hover:text-gold-300"
-              >
-                Abrir no Google Maps →
-              </a>
-            </div>
+            <iframe
+              title="Localização da GBraz Contabilidade no mapa"
+              src={MAPS_EMBED_URL}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-80 w-full border-0 [filter:saturate(0.8)] sm:h-[420px]"
+            />
           </div>
-        </div>
-      </Reveal>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500/10 text-gold-400">
+                <MapPin size={17} />
+              </span>
+              <span className="text-sm text-cream/90">GBraz Contabilidade — Imperatriz, MA</span>
+            </div>
+            <a
+              href={MAPS_SHARE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold text-gold-400 transition-colors hover:text-gold-300"
+            >
+              Abrir no Google Maps →
+            </a>
+          </div>
+        </M>
+      </Scope>
     </section>
   );
 }
@@ -228,13 +230,13 @@ function Field({
   placeholder: string;
 }) {
   return (
-    <label className="flex flex-col gap-2 text-sm text-cream-dim">
+    <label className="flex flex-col gap-2 text-sm font-medium text-cream/80">
       {label}
       <input
         name={name}
         type={type}
         placeholder={placeholder}
-        className="rounded-2xl border border-cream/15 bg-transparent px-4 py-3 text-sm text-cream placeholder:text-cream-dim/60 focus:border-gold-400"
+        className="rounded-2xl border border-cream/15 bg-navy-950/50 px-4 py-3 text-sm font-normal text-cream transition-colors placeholder:text-cream-dim/50 focus:border-gold-400"
       />
     </label>
   );
